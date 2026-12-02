@@ -1,0 +1,53 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            args: --no-bundle
+            out: src-tauri/target/release/ORACLE.exe
+          - name: linux-x64
+            os: ubuntu-22.04
+            args: --no-bundle
+            out: src-tauri/target/release/ORACLE
+          - name: macos-arm64
+            os: macos-latest
+            args: --bundles app
+            out: src-tauri/target/release/bundle/macos/ORACLE.app
+          - name: macos-x64
+            os: macos-latest
+            target: x86_64-apple-darwin
+            args: --target x86_64-apple-darwin --bundles app
+            out: src-tauri/target/x86_64-apple-darwin/release/bundle/macos/ORACLE.app
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libssl-dev libxdo-dev librsvg2-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: cargo install tauri-cli --version "^2" --locked
+      - run: cargo tauri build ${{ matrix.args }}
+      - name: Package
+        shell: bash
+        run: |
+          mkdir pkg
+          if [ "$RUNNER_OS" = Windows ]; then cp "${{ matrix.out }}" pkg/ORACLE.exe
+          else tar -czf "pkg/ORACLE-${{ matrix.name }}.tar.gz" -C "$(dirname '${{ matrix.out }}')" "$(basename '${{ matrix.out }}')"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ORACLE-${{ matrix.name }}
+          path: pkg/*
