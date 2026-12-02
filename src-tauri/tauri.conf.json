@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ORACLE",
+  "mainBinaryName": "ORACLE",
+  "version": "1.0.0",
+  "identifier": "com.axiom.oracle",
+  "build": { "frontendDist": "../src" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{ "title": "ORACLE", "fullscreen": true, "decorations": false, "backgroundColor": "#000000" }],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "shortDescription": "ORACLE",
+    "category": "Utility",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "resources": ["engine/**/*"]
+  }
+}
